@@ -9,10 +9,13 @@ Essaie le simulateur directement dans ton navigateur, sans rien installer :
 
 Options à ajouter à la fin de l'adresse :
 
-- `?installation=p1` ou `?installation=jk` : choix de l'installation simulée
-- `?heure=...` : heure simulée
+- `?installation=p1` : type d'installation simulée
+- `?jk=trois` : option JK
+- `?heure=14` : heure simulée
 - `?mois=...` : mois simulé
-- `?hiver` : saison d'hiver
+- `?hiver=...` : saison d'hiver
+
+On peut les combiner : `?installation=p1&heure=14`.
 
 ---
 
