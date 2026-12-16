@@ -1,3 +1,21 @@
+# Simulateur dans le navigateur
+
+Essaie le simulateur directement dans ton navigateur, sans rien installer :
+**https://diogeneyves.github.io/DomoPrisme-simulateur/**
+
+- À utiliser dans **Google Chrome sur ordinateur** (avec une souris).
+- Toutes les données affichées sont **fictives**.
+- Conditions d'utilisation : [conditions.html](conditions.html).
+
+Options à ajouter à la fin de l'adresse :
+
+- `?installation=p1` ou `?installation=jk` : choix de l'installation simulée
+- `?heure=...` : heure simulée
+- `?mois=...` : mois simulé
+- `?hiver` : saison d'hiver
+
+---
+
 # Simulateur DomoPrisme (Mac et Windows)
 
 Simulateur de l'écran de suivi d'énergie, pour essayer l'interface sur un ordinateur.
