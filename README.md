@@ -1,5 +1,7 @@
 # Simulateur dans le navigateur
 
+Mode d'emploi, installation et matériel : https://github.com/diogeneyves/DomoPrisme-firmware
+
 Essaie le simulateur directement dans ton navigateur, sans rien installer :
 **https://diogeneyves.github.io/DomoPrisme-simulateur/**
 
