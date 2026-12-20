@@ -11,6 +11,7 @@
   body { margin: 0; background: #1b1b1b; color: #ddd; font-family: sans-serif; text-align: center; }
   h1 { font-size: 20px; font-weight: normal; margin: 16px 0 8px; }
   p { margin: 8px 0 16px; font-size: 14px; color: #999; }
+  .m { font-size: 13px; line-height: 1.5; }
   .c { font-size: 12px; margin-top: 0; } .c a { color: #999; }
   canvas { display: block; margin: 0 auto; width: 800px; height: 480px; background: #000; outline: none; }
 </style>
@@ -19,6 +20,7 @@
 <h1>Écran énergie — simulateur</h1>
 <canvas id="canvas" width="800" height="480" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
 <p>Données fictives</p>
+<p class="m">Au départ, seul le compteur P1 est installé.<br>Touchez Réglages › Mon installation pour ajouter jusqu'à 2 onduleurs et 2 batteries ;<br>l'écran se met à jour avec des données fictives.<br>Les réglages ne sont pas enregistrés : ils reviennent à zéro au rechargement.</p>
 <p class="c">© 2026 Yves Gohy. Tous droits réservés. Démonstration avec données fictives. Ne pas copier ni redistribuer.<br><a href="conditions.html">Conditions</a></p>
 <script>
   var Module = { canvas: document.getElementById('canvas') };
