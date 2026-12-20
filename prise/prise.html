@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<!-- © 2026 Yves Gohy. Tous droits réservés. Démonstration avec données fictives. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prise solaire</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1 id="titre">Prise solaire</h1>
+  <div id="sous-titre" class="muted"></div>
+  <nav id="onglets">
+    <a href="#tableau" data-tab="tableau">Tableau de bord</a>
+    <a href="#graphique" data-tab="graphique">Graphique 24 h</a>
+    <a href="#reglages" data-tab="reglages">Réglages</a>
+    <a href="#journal" data-tab="journal">Journal</a>
+  </nav>
+</header>
+
+<div id="bandeaux"></div>
+
+<main>
+  <section id="tableau" hidden>
+    <div class="grille" id="cartes"></div>
+
+    <h2>Mode du relais</h2>
+    <div class="boutons" id="modes">
+      <button data-mode="auto">Auto</button>
+      <button data-mode="on">Forcé ON</button>
+      <button data-mode="off">Forcé OFF</button>
+    </div>
+    <p class="muted" id="mode-info"></p>
+
+    <h2>Liaison écran</h2>
+    <p id="liaison-info" class="muted"></p>
+
+    <details id="sim-bloc">
+      <summary>Simulation (pour tester sans soleil)</summary>
+      <p class="muted">Remplace la puissance du P1 par la valeur du curseur. Négatif = réinjection (surplus).
+        Arrêt automatique après 30 minutes.</p>
+      <div class="sim">
+        <input type="range" id="sim-curseur" min="-5000" max="5000" step="50" value="-2500">
+        <output id="sim-valeur">-2500 W</output>
+      </div>
+      <div class="boutons">
+        <button id="sim-on">Démarrer / appliquer</button>
+        <button id="sim-off">Arrêter la simulation</button>
+      </div>
+    </details>
+  </section>
+
+  <section id="graphique" hidden>
+    <h2>Dernières 24 heures</h2>
+    <p class="muted">Un point toutes les 5 minutes (conservé en mémoire : effacé au redémarrage).</p>
+    <div class="legende">
+      <span><i style="background:var(--import)"></i>Import</span>
+      <span><i style="background:var(--export)"></i>Réinjection</span>
+      <span><i style="background:var(--temp)"></i>Température</span>
+      <span><i style="background:var(--relais)"></i>Relais ON</span>
+    </div>
+    <div class="canvas-boite">
+      <canvas id="canvas" role="img" aria-label="Graphique des dernières 24 heures"></canvas>
+      <div id="infobulle" hidden></div>
+    </div>
+    <p id="graphique-vide" class="muted" hidden>Pas encore de point : le premier arrive environ 15 secondes après le démarrage.</p>
+  </section>
+
+  <section id="reglages" hidden>
+    <form id="formulaire"></form>
+    <div id="reglages-msg" class="msg" role="status"></div>
+    <div class="boutons"><button id="enregistrer" class="principal">Enregistrer</button></div>
+
+    <h2>Mot de passe</h2>
+    <p class="muted">Utilisateur : <b>admin</b>. Le même mot de passe sert pour la mise à jour par Wi-Fi.</p>
+    <div class="champ"><label for="pwd1">Nouveau mot de passe</label><input type="password" id="pwd1" autocomplete="new-password"></div>
+    <div class="champ"><label for="pwd2">Confirmer</label><input type="password" id="pwd2" autocomplete="new-password"></div>
+    <div id="pwd-msg" class="msg" role="status"></div>
+    <div class="boutons"><button id="pwd-ok">Changer le mot de passe</button></div>
+
+    <h2>Mise à jour</h2>
+    <p><a href="/update">Envoyer un nouveau firmware (.bin)</a></p>
+  </section>
+
+  <section id="journal" hidden>
+    <h2>Journal</h2>
+    <p class="muted">Les 50 derniers événements (conservés en mémoire : effacés au redémarrage).</p>
+    <ul id="liste-journal"></ul>
+  </section>
+</main>
+
+<footer class="muted" id="pied"></footer>
+<script src="app.js"></script>
+</body>
+</html>

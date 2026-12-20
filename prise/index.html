@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<!-- © 2026 Yves Gohy. Tous droits réservés. Démonstration avec données fictives. Ne pas copier ni redistribuer. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulateur de la prise solaire — données fictives</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: #e9ecef; color: #1b1f24; height: 100vh; display: flex; flex-direction: column; }
+  #fictif { background: #b45309; color: #fff; text-align: center; padding: 4px 8px; font-weight: 600; }
+  #corps { flex: 1; display: grid; grid-template-columns: 340px 1fr; gap: 10px; padding: 10px; min-height: 0; }
+  #panneau { background: #fff; border-radius: 8px; padding: 12px; overflow: auto; }
+  #panneau h2 { font-size: 15px; margin: 14px 0 6px; }
+  #panneau h2:first-child { margin-top: 0; }
+  #panneau label { display: block; margin: 8px 0 2px; }
+  #panneau input[type=range] { width: 100%; }
+  .valeur { font-weight: 600; float: right; }
+  .rang { display: flex; gap: 6px; flex-wrap: wrap; }
+  button { font: inherit; padding: 5px 10px; border: 1px solid #8a94a0; border-radius: 6px; background: #f6f7f9; cursor: pointer; }
+  button.actif { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+  button:hover { filter: brightness(0.96); }
+  #voyant { display: inline-block; width: 18px; height: 18px; border-radius: 50%; background: #9aa3ad; vertical-align: middle; border: 2px solid #5b6570; }
+  #voyant.on { background: #16a34a; border-color: #166534; box-shadow: 0 0 8px #16a34a; }
+  #etat { margin: 6px 0; }
+  #retour { margin-top: 6px; min-height: 2.6em; color: #374151; }
+  .petit { color: #5b6570; font-size: 12px; }
+  iframe { width: 100%; height: 100%; border: 0; background: #fff; border-radius: 8px; }
+  @media (max-width: 800px) { #corps { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } iframe { min-height: 70vh; } }
+</style>
+</head>
+<body>
+<div id="fictif">Données fictives — simulateur : aucune prise réelle, aucun relais, aucune connexion extérieure — <a href="conditions.html" style="color:#fff">Conditions d'utilisation</a> — © 2026 Yves Gohy</div>
+<div id="corps">
+  <aside id="panneau">
+    <h2>État de la prise simulée</h2>
+    <div id="etat"><span id="voyant"></span> <b id="relais-txt">…</b> <span class="petit" id="raison"></span></div>
+    <div class="petit" id="horloge"></div>
+
+    <h2>Compteur (P1 fictif)</h2>
+    <label>Puissance du compteur <span class="valeur" id="v-w">0 W</span></label>
+    <input type="range" id="w" min="-5000" max="5000" step="50" value="0">
+    <div class="petit">Négatif = réinjection (surplus solaire), positif = import.</div>
+
+    <h2>Sonde de température</h2>
+    <label>Température <span class="valeur" id="v-t">20,0 °C</span></label>
+    <input type="range" id="t" min="5" max="35" step="0.1" value="20">
+    <label><input type="checkbox" id="sonde-hs"> Sonde en panne</label>
+    <label><input type="checkbox" id="p1-muet"> P1 muet</label>
+
+    <h2>Vitesse du temps</h2>
+    <div class="rang" id="vitesses">
+      <button data-v="1" class="actif">×1</button><button data-v="60">×60</button><button data-v="600">×600</button>
+    </div>
+    <div class="petit">×600 : 10 minutes simulées par seconde.</div>
+
+    <h2>Demande de l'écran (clé factice)</h2>
+    <div class="rang" id="demandes">
+      <button data-m="0">Auto</button><button data-m="1">Forcé ON</button><button data-m="2">Forcé OFF</button>
+    </div>
+    <div class="rang" style="margin-top:6px"><button id="mauvaise">Demande mal signée (doit être refusée)</button></div>
+    <div id="retour" class="petit"></div>
+
+    <h2>Simulateur</h2>
+    <button id="reinit">Réinitialiser</button>
+    <p class="petit">Le code de la prise (logique, réglages, vérification des demandes) est le vrai code C++ du firmware, compilé en WebAssembly. Tout reste en mémoire : un rechargement efface les réglages et le journal.</p>
+  </aside>
+  <iframe id="prise" title="Page de réglage de la prise"></iframe>
+</div>
+<script src="simulateur.js"></script>
+<script>
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var fmt = new Intl.NumberFormat('fr-BE');
+var vitesse = 1;
+
+creerSim().then(function (M) {
+  var api = M.cwrap('sim_api', 'string', ['string', 'string', 'string']);
+  var apiCode = M.cwrap('sim_api_code', 'number', []);
+  var demande = M.cwrap('sim_demande', 'string', ['number', 'number']);
+  M.ccall('sim_init', null, ['number', 'number'], [Math.floor(Date.now() / 1000), (Math.random() * 4294967295) >>> 0]);
+
+  // Remplace l'ESP32 pour la page : même chemins, mêmes JSON
+  window.fauxFetch = function (url, opt) {
+    var chemin = String(url).split('?')[0];
+    var methode = (opt && opt.method) || 'GET';
+    var corps = (opt && opt.body) || '';
+    var texte, code;
+    if (chemin.indexOf('/api/') === 0) { texte = api(methode, chemin, corps); code = apiCode(); }
+    else { texte = 'Introuvable'; code = 404; }
+    return Promise.resolve(new Response(texte, { status: code, headers: { 'Content-Type': code === 404 ? 'text/plain' : 'application/json' } }));
+  };
+  function statut() { return JSON.parse(api('GET', '/api/status', '')); }
+
+  // Entrées
+  function appliquerEntrees() {
+    var w = Number($('w').value), t = Number($('t').value);
+    M.ccall('sim_set_compteur', null, ['number'], [w]);
+    M.ccall('sim_set_temp', null, ['number'], [t]);
+    M.ccall('sim_set_sonde_ok', null, ['number'], [$('sonde-hs').checked ? 0 : 1]);
+    M.ccall('sim_set_p1_ok', null, ['number'], [$('p1-muet').checked ? 0 : 1]);
+    $('v-w').textContent = (w > 0 ? '+' : '') + fmt.format(w) + ' W';
+    $('v-t').textContent = t.toFixed(1).replace('.', ',') + ' °C';
+  }
+  ['w', 't', 'sonde-hs', 'p1-muet'].forEach(function (id) { $(id).addEventListener('input', appliquerEntrees); });
+  appliquerEntrees();
+
+  document.querySelectorAll('#vitesses button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      vitesse = Number(b.dataset.v);
+      document.querySelectorAll('#vitesses button').forEach(function (x) { x.classList.toggle('actif', x === b); });
+    });
+  });
+  document.querySelectorAll('#demandes button').forEach(function (b) {
+    b.addEventListener('click', function () { $('retour').textContent = 'Demande de l\'écran ' + demande(Number(b.dataset.m), 0) + '.'; });
+  });
+  $('mauvaise').addEventListener('click', function () { $('retour').textContent = 'Demande de l\'écran ' + demande(1, 1) + '.'; });
+  $('reinit').addEventListener('click', function () { location.reload(); });
+
+  // Le temps de la prise passe plus ou moins vite que le temps réel
+  var dernier = performance.now();
+  setInterval(function () {
+    var maintenant = performance.now();
+    var dt = Math.min(maintenant - dernier, 1000);   // onglet en arrière-plan : on ne rattrape pas plus d'une seconde
+    dernier = maintenant;
+    M.ccall('sim_avance', null, ['number'], [Math.round(dt * vitesse)]);
+  }, 100);
+
+  // Voyant et résumé
+  function majPanneau() {
+    var s = statut();
+    $('voyant').className = s.relay ? 'on' : '';
+    $('relais-txt').textContent = 'Relais ' + (s.relay ? 'ON' : 'OFF');
+    $('raison').textContent = '— ' + s.reason + (s.waitS > 0 ? ' (encore ' + s.waitS + ' s)' : '') + (s.mode !== 'auto' ? ' · mode ' + s.mode : '');
+    $('horloge').textContent = 'Heure simulée : ' + s.time;
+  }
+  setInterval(majPanneau, 300);
+  majPanneau();
+
+  // La vraie page de réglage (web/index.html du firmware, non modifiée) dans le cadre, avec fetch remplacé
+  fetch('prise.html').then(function (r) { return r.text(); }).then(function (html) {
+    var f = $('prise'), w = f.contentWindow;
+    w.fetch = window.fauxFetch;
+    var injecte = html.replace('<head>', '<head><script>window.fetch = parent.fauxFetch;<\/script>');
+    w.document.open();
+    w.document.write(injecte);
+    w.document.close();
+  });
+});
+</script>
+</body>
+</html>

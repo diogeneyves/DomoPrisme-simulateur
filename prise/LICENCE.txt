@@ -1,0 +1,8 @@
+© 2026 Yves Gohy. Tous droits réservés.
+
+Ce simulateur est une démonstration à titre d'information, avec des données fictives.
+Aucune garantie d'aucune sorte n'est donnée.
+Toute copie, extraction, désassemblage, rétro-ingénierie ou redistribution
+(en tout ou en partie) est interdite sans accord écrit préalable de l'auteur.
+
+Il contient la bibliothèque ArduinoJson (licence MIT, © Benoît Blanchon), compilée en WebAssembly.
